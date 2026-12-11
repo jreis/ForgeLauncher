@@ -79,6 +79,18 @@ pub fn load_app_config_lenient() -> (AppConfig, Option<String>) {
     }
 }
 
+/// Persist the current app config (comments in the file may be rewritten).
+pub fn save_app_config(config: &AppConfig) -> AppResult<()> {
+    let path = paths::config_file()?;
+    let raw = toml::to_string_pretty(config).map_err(|e| {
+        AppError::Config(format!("serialize config.toml: {e}"))
+    })?;
+    fs::write(&path, raw).map_err(|e| {
+        AppError::Config(format!("write {}: {e}", path.display()))
+    })?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

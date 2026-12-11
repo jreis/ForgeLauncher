@@ -68,7 +68,29 @@ Ranking order: **fuzzy score → usage frequency → last used**.
 
 ### System tray
 
-Right-click the tray icon for **Show**, **Reload config**, **Open config folder**, **Edit commands.toml**, and **Quit**. Left-click shows the launcher. Focus loss hides the window (Raycast-style).
+Right-click the tray icon for **Show**, **Reload config**, **Open config folder**, **Edit commands.toml**, **Start on login**, and **Quit**. Left-click shows the launcher. Focus loss hides the window (Raycast-style).
+
+### Providers
+
+| Provider | Source | Enable |
+|----------|--------|--------|
+| Static TOML | `%APPDATA%\ForgeLauncher\commands.toml` | always |
+| Built-in | reload / config / startup / quit | always |
+| Start Menu apps | `%APPDATA%` + `%ProgramData%` Start Menu `.lnk` | `enable_apps_provider = true` |
+| Azure DevOps | repos + wikis via REST | `[azure_devops] enabled = true` + `FORGE_ADO_PAT` |
+
+Azure DevOps example:
+
+```toml
+[azure_devops]
+enabled = true
+organization = "my-org"
+projects = ["MyProject"]   # optional filter
+```
+
+```powershell
+$env:FORGE_ADO_PAT = "your-pat-here"   # Code (Read) + Wiki (Read) is enough
+```
 
 ### Config locations
 

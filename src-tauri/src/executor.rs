@@ -79,6 +79,15 @@ fn execute_exec(target: &str) -> AppResult<()> {
     })?;
     match resolved {
         ResolvedAction::SpawnExecutable { program, args } => {
+            // Start Menu shortcuts must be opened via ShellExecute so Windows resolves them.
+            if is_shortcut_path(&program) && args.is_empty() {
+                open::that(&program).map_err(|e| {
+                    AppError::Execution(format!("failed to launch shortcut '{program}': {e}"))
+                })?;
+                tracing::info!(%program, "launched shortcut");
+                return Ok(());
+            }
+
             ProcessCommand::new(&program)
                 .args(&args)
                 .spawn()
@@ -90,6 +99,13 @@ fn execute_exec(target: &str) -> AppResult<()> {
         }
         _ => unreachable!(),
     }
+}
+
+fn is_shortcut_path(path: &str) -> bool {
+    Path::new(path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("lnk"))
 }
 
 fn execute_directory(target: &str) -> AppResult<()> {

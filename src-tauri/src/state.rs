@@ -10,8 +10,9 @@ use crate::history::HistoryStore;
 use crate::hotkey::HotkeyBinding;
 use crate::models::{ActionPayload, AppConfig, HistoryEntry, InternalAction, SearchResult};
 use crate::paths;
-use crate::providers::{BuiltinProvider, ProviderRegistry, StaticTomlProvider};
+use crate::providers::ProviderRegistry;
 use crate::search::SearchEngine;
+use crate::startup;
 
 /// Shared application state behind Tauri managed state.
 pub struct AppState {
@@ -33,10 +34,11 @@ impl AppState {
 
         let (config, config_error) = config::load_app_config_lenient();
         let history = HistoryStore::open_default()?;
+        let registry = ProviderRegistry::from_config(&config);
 
-        let mut registry = ProviderRegistry::new();
-        registry.register(Box::new(BuiltinProvider::new()));
-        registry.register(Box::new(StaticTomlProvider::new()));
+        if let Err(err) = startup::sync(config.start_on_login) {
+            tracing::warn!(error = %err, "startup shortcut sync failed");
+        }
 
         Ok(Self {
             inner: Mutex::new(AppStateInner {
@@ -78,10 +80,21 @@ impl AppState {
     pub fn reload(&self) -> AppResult<()> {
         let mut inner = self.inner.lock();
         let (config, config_error) = config::load_app_config_lenient();
+        if let Err(err) = startup::sync(config.start_on_login) {
+            tracing::warn!(error = %err, "startup shortcut sync failed on reload");
+        }
+        inner.registry = ProviderRegistry::from_config(&config);
         inner.config = config;
         inner.config_error = config_error;
-        inner.registry.refresh_all();
         tracing::info!("configuration and providers reloaded");
+        Ok(())
+    }
+
+    pub fn set_start_on_login(&self, enabled: bool) -> AppResult<()> {
+        startup::sync(enabled)?;
+        let mut inner = self.inner.lock();
+        inner.config.start_on_login = enabled;
+        config::save_app_config(&inner.config)?;
         Ok(())
     }
 
@@ -130,6 +143,8 @@ impl AppState {
                     AppError::Execution(format!("open commands file '{}': {e}", file.display()))
                 })
             }
+            InternalAction::EnableStartup => self.set_start_on_login(true),
+            InternalAction::DisableStartup => self.set_start_on_login(false),
             InternalAction::Quit => {
                 if let Some(window) = app.get_webview_window("main") {
                     let _ = window.hide();

@@ -34,6 +34,20 @@ impl BuiltinProvider {
                     InternalAction::OpenCommandsFile,
                 ),
                 item(
+                    "builtin:enable-startup",
+                    "enable start on login",
+                    "Install Startup shortcut for ForgeLauncher",
+                    &["startup", "autostart", "login"],
+                    InternalAction::EnableStartup,
+                ),
+                item(
+                    "builtin:disable-startup",
+                    "disable start on login",
+                    "Remove Startup shortcut for ForgeLauncher",
+                    &["startup", "autostart"],
+                    InternalAction::DisableStartup,
+                ),
+                item(
                     "builtin:quit",
                     "quit forgelauncher",
                     "Exit the background launcher",

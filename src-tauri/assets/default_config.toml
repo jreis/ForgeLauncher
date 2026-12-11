@@ -1,14 +1,21 @@
 # ForgeLauncher application settings
-# Reload commands with Ctrl+R in the launcher, tray → Reload, or the "reload config" command.
+# Reload with Ctrl+R, tray → Reload, or the "reload config" command.
 # Hotkey changes require an app restart.
 
-# Preferred global hotkey.
-# Alt+Space is the reliable default and coexists with HyperForge (Caps→Hyper).
-# Use Caps+Space only if Caps Lock is not already remapped by another tool.
 hotkey = "Alt+Space"
-
-# Used when the preferred hotkey cannot be registered.
 fallback_hotkey = "Ctrl+Space"
+max_results = 12
 
-# Maximum number of results shown in the launcher list.
-max_results = 8
+# Install a per-user Startup shortcut (also toggleable from the tray).
+start_on_login = false
+
+# Index Start Menu .lnk apps into launcher results.
+enable_apps_provider = true
+
+# Azure DevOps repo + wiki search.
+# Prefer setting the PAT via environment variable FORGE_ADO_PAT.
+[azure_devops]
+enabled = false
+organization = ""
+projects = []
+# pat = "optional-inline-pat-not-recommended"

@@ -8,6 +8,7 @@ mod models;
 mod paths;
 mod providers;
 mod search;
+mod startup;
 mod state;
 mod tray;
 

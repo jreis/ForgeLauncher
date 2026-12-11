@@ -1,9 +1,10 @@
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager};
 
 use crate::hotkey;
 use crate::paths;
+use crate::startup;
 use crate::state::AppState;
 
 /// Install the always-available system tray for a resident launcher.
@@ -14,12 +15,28 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
         MenuItem::with_id(app, "open-config", "Open config folder", true, None::<&str>)?;
     let edit_commands =
         MenuItem::with_id(app, "edit-commands", "Edit commands.toml", true, None::<&str>)?;
+    let startup_item = CheckMenuItem::with_id(
+        app,
+        "startup",
+        "Start on login",
+        true,
+        startup::is_enabled(),
+        None::<&str>,
+    )?;
     let sep = PredefinedMenuItem::separator(app)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
 
     let menu = Menu::with_items(
         app,
-        &[&show, &reload, &open_config, &edit_commands, &sep, &quit],
+        &[
+            &show,
+            &reload,
+            &open_config,
+            &edit_commands,
+            &startup_item,
+            &sep,
+            &quit,
+        ],
     )?;
 
     let Some(icon) = app.default_window_icon().cloned() else {
@@ -47,6 +64,12 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
             "edit-commands" => {
                 if let Ok(file) = paths::commands_file() {
                     let _ = open::that(file);
+                }
+            }
+            "startup" => {
+                let enabled = !startup::is_enabled();
+                if let Err(err) = app.state::<AppState>().set_start_on_login(enabled) {
+                    tracing::error!(error = %err, "toggle start on login failed");
                 }
             }
             "quit" => {

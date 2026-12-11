@@ -43,6 +43,8 @@ pub enum InternalAction {
     ReloadConfig,
     OpenConfigDir,
     OpenCommandsFile,
+    EnableStartup,
+    DisableStartup,
     Quit,
 }
 
@@ -117,6 +119,22 @@ pub struct HistoryEntry {
     pub last_executed: DateTime<Utc>,
 }
 
+/// Azure DevOps provider settings.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AzureDevOpsConfig {
+    #[serde(default)]
+    pub enabled: bool,
+    /// Organization name (the `{org}` in `dev.azure.com/{org}`).
+    #[serde(default)]
+    pub organization: String,
+    /// Optional project allow-list. Empty = all projects visible to the PAT.
+    #[serde(default)]
+    pub projects: Vec<String>,
+    /// Optional PAT. Prefer the `FORGE_ADO_PAT` environment variable instead.
+    #[serde(default)]
+    pub pat: Option<String>,
+}
+
 /// App-level settings loaded from `config.toml`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppConfig {
@@ -129,6 +147,14 @@ pub struct AppConfig {
     /// Maximum results shown in the launcher.
     #[serde(default = "default_max_results")]
     pub max_results: usize,
+    /// Create a Startup-folder shortcut so ForgeLauncher runs at login.
+    #[serde(default)]
+    pub start_on_login: bool,
+    /// Index Start Menu `.lnk` apps into search results.
+    #[serde(default = "default_true")]
+    pub enable_apps_provider: bool,
+    #[serde(default)]
+    pub azure_devops: AzureDevOpsConfig,
 }
 
 fn default_hotkey() -> String {
@@ -142,7 +168,11 @@ fn default_fallback_hotkey() -> String {
 }
 
 fn default_max_results() -> usize {
-    8
+    12
+}
+
+fn default_true() -> bool {
+    true
 }
 
 impl Default for AppConfig {
@@ -151,6 +181,9 @@ impl Default for AppConfig {
             hotkey: default_hotkey(),
             fallback_hotkey: default_fallback_hotkey(),
             max_results: default_max_results(),
+            start_on_login: false,
+            enable_apps_provider: true,
+            azure_devops: AzureDevOpsConfig::default(),
         }
     }
 }

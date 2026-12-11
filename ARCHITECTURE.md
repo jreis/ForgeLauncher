@@ -13,7 +13,8 @@
 | Module | Responsibility |
 |--------|----------------|
 | `models` | `Command`, `CommandKind`, `SearchItem`, `SearchResult`, `HistoryEntry`, `ActionPayload`, `AppConfig` |
-| `providers` | `Provider` trait, `ProviderRegistry`, `StaticTomlProvider` |
+| `providers` | `Provider` trait, `ProviderRegistry`, static / apps / ADO / builtin |
+| `startup` | Per-user Startup-folder `.lnk` install/remove |
 | `search` | nucleo-matcher ranking |
 | `history` | SQLite usage counters + timestamps |
 | `executor` | url / exec / directory / shell |
