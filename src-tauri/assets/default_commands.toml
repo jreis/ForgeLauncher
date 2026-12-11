@@ -1,0 +1,50 @@
+# ForgeLauncher static commands
+# Edit this file and call Reload (or restart) — no rebuild required.
+#
+# Supported kinds: url | exec | directory | shell
+
+[[command]]
+name = "repo watchlist"
+kind = "url"
+target = "https://dev.azure.com/"
+subtitle = "Azure DevOps"
+aliases = ["rw", "watchlist"]
+
+[[command]]
+name = "wiki dlq"
+kind = "url"
+target = "https://dev.azure.com/"
+subtitle = "Wiki"
+aliases = ["wi dlq", "dlq"]
+
+[[command]]
+name = "ado"
+kind = "url"
+target = "https://dev.azure.com/"
+subtitle = "Azure DevOps home"
+
+[[command]]
+name = "pwsh"
+kind = "exec"
+target = "pwsh"
+subtitle = "PowerShell 7"
+aliases = ["powershell", "shell"]
+
+[[command]]
+name = "nvim"
+kind = "exec"
+target = "nvim"
+subtitle = "Neovim"
+
+[[command]]
+name = "repos"
+kind = "directory"
+target = "D:\\Repos"
+subtitle = "Open repos folder"
+aliases = ["code", "projects"]
+
+[[command]]
+name = "notepad"
+kind = "exec"
+target = "notepad"
+subtitle = "Windows Notepad"

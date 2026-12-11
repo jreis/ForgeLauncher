@@ -1,0 +1,14 @@
+# ForgeLauncher application settings
+# Reload commands with Ctrl+R in the launcher, tray → Reload, or the "reload config" command.
+# Hotkey changes require an app restart.
+
+# Preferred global hotkey.
+# Alt+Space is the reliable default and coexists with HyperForge (Caps→Hyper).
+# Use Caps+Space only if Caps Lock is not already remapped by another tool.
+hotkey = "Alt+Space"
+
+# Used when the preferred hotkey cannot be registered.
+fallback_hotkey = "Ctrl+Space"
+
+# Maximum number of results shown in the launcher list.
+max_results = 8
