@@ -1,0 +1,11 @@
+[package]
+name = "forge-config"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "ForgeLauncher TOML configuration loader"
+
+[dependencies]
+forge-core = { path = "../forge-core" }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"

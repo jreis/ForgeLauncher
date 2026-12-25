@@ -1,0 +1,11 @@
+[package]
+name = "forge-harness"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "ForgeLauncher end-to-end checks for the headless CLI"
+
+[dev-dependencies]
+forge-core = { path = "../../crates/forge-core" }
+forge-config = { path = "../../crates/forge-config" }
+forge-platform-win = { path = "../../crates/forge-platform-win" }

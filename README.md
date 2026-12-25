@@ -244,6 +244,64 @@ Keep providers pure data sources; keep ranking and execution centralized.
 - `windows` — Caps+Space low-level hook
 - `open`, `chrono`, `parking_lot`, `thiserror`, `dirs`
 
+## Headless core (spec v0.1)
+
+The Tauri app above is unchanged. Spec v0.1 adds a headless Rust workspace beside it. Morph is not integrated. The UI framework stays as it is until `docs/MORPH_FEASIBILITY.md` records an explicit Morph gate GO. The current feasibility note is CONDITIONAL, not GO. Reasons are in `docs/ARCHITECTURE_DECISIONS.md`.
+
+This host is Linux. `forge` can list, search, and spawn a process. Opening a URL or a directory is unsupported until a Windows run: the platform adapter returns `unsupported-platform` and does not launch a browser or a file manager.
+
+The new crates have no shell action, no credentials, and no Azure DevOps client. The CLI reads config when the process starts. It does not watch the file. It prints success or failure and exits. Palette close-on-success is deferred to M2. Hotkeys are unchanged.
+
+### Workspace layout
+
+```
+ForgeLauncher/
+├── Cargo.toml                 # workspace; src-tauri is excluded
+├── crates/
+│   ├── forge-core/            # items, validation, ranking
+│   ├── forge-config/          # TOML catalog loader
+│   ├── forge-platform-win/    # process / URL / directory execution
+│   └── forge-cli/             # `forge` binary
+├── config/
+│   └── example.toml           # spec example, including a non-portable path
+├── docs/
+│   ├── PARALLEL_CONTRACT.md   # frozen shared types
+│   └── ARCHITECTURE_DECISIONS.md
+├── tests/
+│   └── harness/               # end-to-end checks (package forge-harness)
+├── src/                       # existing Tauri UI
+└── src-tauri/                 # existing Tauri app, excluded from the workspace
+```
+
+Shared types are the frozen contract in `docs/PARALLEL_CONTRACT.md`. Directory existence is checked at execution, not when the TOML is parsed, so `config/example.toml` can load on a machine that does not have the example path.
+
+### Tests
+
+From the repository root:
+
+```bash
+cargo test
+cargo test -p forge-harness
+```
+
+### CLI
+
+```bash
+cargo run -p forge-cli -- --config config/example.toml list
+cargo run -p forge-cli -- --config config/example.toml search github
+```
+
+After `cargo build -p forge-cli`, the binary is `target/debug/forge`:
+
+```bash
+./target/debug/forge --config config/example.toml list
+./target/debug/forge --config config/example.toml search github
+```
+
+`list` and `search` print tab-separated `id`, `title`, `kind`, and `target`. Search prints ranked matches only. `run <id>` executes that command's `run` action and prints the result message. Exit 0 on success, 1 on execution failure, 2 on usage or config errors. `FORGE_DRY_RUN=1` prints one `dry-run:` line after the same validation instead of launching. A missing directory still fails before that line.
+
+Default config path: `%APPDATA%\ForgeLauncher\config.toml` on Windows; `$XDG_CONFIG_HOME/ForgeLauncher/config.toml` or `~/.config/ForgeLauncher/config.toml` elsewhere. A missing default path exits 2. `--config` overrides it.
+
 ## License
 
 Private / personal use unless otherwise stated.

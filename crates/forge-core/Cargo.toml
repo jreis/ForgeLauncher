@@ -1,0 +1,6 @@
+[package]
+name = "forge-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "ForgeLauncher domain models, validation, and ranking"

@@ -1,0 +1,26 @@
+schema_version = 1
+
+[[commands]]
+id = "powershell"
+name = "PowerShell 7"
+keywords = ["pwsh", "terminal"]
+kind = "process"
+program = "pwsh.exe"
+args = []
+
+[[commands]]
+id = "github"
+name = "GitHub"
+keywords = ["git", "web"]
+kind = "url"
+target = "https://github.com/"
+
+# Example only, not a portable default. `code.cmd` and this repository path
+# must be resolved on the machine that runs the command.
+[[commands]]
+id = "code-repo"
+name = "Open repository in VS Code"
+keywords = ["repo", "code"]
+kind = "process"
+program = "code.cmd"
+args = ["C:\\Users\\jreis\\code\\registrations-web"]

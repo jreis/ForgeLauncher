@@ -1,0 +1,15 @@
+[package]
+name = "forge-cli"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "ForgeLauncher headless command harness"
+
+[[bin]]
+name = "forge"
+path = "src/main.rs"
+
+[dependencies]
+forge-core = { path = "../forge-core" }
+forge-config = { path = "../forge-config" }
+forge-platform-win = { path = "../forge-platform-win" }

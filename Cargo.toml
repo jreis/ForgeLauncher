@@ -1,0 +1,10 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/forge-core",
+    "crates/forge-config",
+    "crates/forge-platform-win",
+    "crates/forge-cli",
+    "tests/harness",
+]
+exclude = ["src-tauri"]
